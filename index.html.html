@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para alguien especial...</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rosa-claro: #ffe4e9;
+            --rosa-fuerte: #ff4d6d;
+            --texto: #4a4a4a;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffdde1 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            color: var(--texto);
+        }
+
+        /* --- Lluvia de Corazones --- */
+        .corazon-lluvia {
+            position: fixed;
+            top: -10%;
+            user-select: none;
+            z-index: 0;
+            pointer-events: none;
+            animation: caida linear infinite;
+        }
+
+        @keyframes caida {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Contenedor Principal --- */
+        #contenedor {
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2.5rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.15);
+            backdrop-filter: blur(12px);
+            text-align: center;
+            max-width: 400px;
+            width: 85%;
+            z-index: 10;
+            border: 2px solid white;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--rosa-fuerte);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        /* Mensaje dinámico cuando presiona No */
+        #mensaje-ayuda {
+            font-size: 1rem;
+            color: #888;
+            height: 20px;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .botones {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            min-height: 150px; /* Espacio para que el Sí crezca */
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #btn-si { background: var(--rosa-fuerte); color: white; z-index: 100; position: relative; }
+        #btn-no { background: #eee; color: #888; position: relative; }
+
+        /* --- Sección Sticker WhatsApp --- */
+        .sticker-container {
+            width: 160px;
+            height: 160px;
+            margin: 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sticker-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            animation: reboteSticker 0.8s ease-out;
+        }
+
+        @keyframes reboteSticker {
+            0% { transform: scale(0); }
+            60% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .oculto { display: none; }
+
+        .mensaje-final h2 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--rosa-fuerte);
+            font-size: 2.2rem;
+            margin: 0;
+        }
+
+        .mensaje-final p {
+            font-size: 1.1rem;
+            line-height: 1.4;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="contenedor">
+        <div id="pantalla-pregunta">
+            <h1>¿Quieres ser mi San Valentín Regi?</h1>
+            <p id="mensaje-ayuda">Piénsalo</p>
+            <div class="botones">
+                <button id="btn-si">¡Sí!</button>
+                <button id="btn-no">mmm, no</button>
+            </div>
+        </div>
+
+        <div id="pantalla-si" class="oculto">
+            <div class="mensaje-final">
+                <h2>Ya sabía que era un sí</h2>
+                
+                <div class="sticker-container">
+                    <img src="index.html.png" alt="Sticker" class="sticker-img">
+                </div>
+
+                <p>Qué lindo que nos empezamos a conocer hace poco <br>PD: Aun asi creo que tu ramo gigante es mejor que mi rosa JAJAJAJAJ</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const btnSi = document.getElementById('btn-si');
+        const btnNo = document.getElementById('btn-no');
+        const mAyuda = document.getElementById('mensaje-ayuda');
+        const pPregunta = document.getElementById('pantalla-pregunta');
+        const pSi = document.getElementById('pantalla-si');
+
+        let escalaSi = 1;
+        let escalaNo = 1;
+        let indiceMensaje = 0;
+
+        const mensajesNo = [
+            "¿Estás segura?",
+            "¡Piénsalo un poco más! ",
+            "El otro botón es más bonito, ¿no crees? ",
+            "¡Ese botón no funciona, intenta el otro! ",
+            "¿De verdad me vas a decir que no? ",
+            "Mira como crece el otro botón... ¡te llama! ",
+            "¡Ya casi ni veo el botón de No! "
+        ];
+
+        btnNo.addEventListener('click', () => {
+            // Escalar botones
+            escalaNo *= 0.75;
+            escalaSi *= 1.4;
+            btnNo.style.transform = `scale(${escalaNo})`;
+            btnSi.style.transform = `scale(${escalaSi})`;
+            
+            // Cambiar mensaje de ayuda
+            mAyuda.innerText = mensajesNo[indiceMensaje];
+            indiceMensaje = (indiceMensaje + 1) % mensajesNo.length;
+
+            // Mover el botón NO un poquito para que sea difícil de clickear
+            const x = Math.random() * 40 - 20;
+            const y = Math.random() * 40 - 20;
+            btnNo.style.translate = `${x}px ${y}px`;
+        });
+
+        btnSi.addEventListener('click', () => {
+            pPregunta.classList.add('oculto');
+            pSi.classList.remove('oculto');
+            document.body.style.background = "#ffdde1";
+        });
+
+        // Lluvia de corazones
+        function crearCorazon() {
+            const corazon = document.createElement('div');
+            corazon.classList.add('corazon-lluvia');
+            const tipos = ['❤️', '💖', '🌸', '✨', '💕'];
+            corazon.innerText = tipos[Math.floor(Math.random() * tipos.length)];
+            corazon.style.left = Math.random() * 100 + "vw";
+            corazon.style.animationDuration = Math.random() * 3 + 2 + "s";
+            corazon.style.fontSize = Math.random() * 1.5 + 1 + "rem";
+            corazon.style.opacity = Math.random() * 0.5 + 0.5;
+            document.body.appendChild(corazon);
+            setTimeout(() => { corazon.remove(); }, 5000);
+        }
+
+        setInterval(crearCorazon, 300);
+    </script>
+</body>
+</html>
